@@ -493,7 +493,9 @@
   }
   function cmbAdd(){
     const comboLabel='Combo '+cmbTipo+' camisetas';
-    const cart=JSON.parse(localStorage.getItem('davfoor_cart')||'[]');
+    let cart=JSON.parse(localStorage.getItem('davfoor_cart')||'[]');
+    // Solo UN combo por pedido: quita cualquier combo anterior (camisetas, caja y descuento) antes de agregar el nuevo.
+    cart=cart.filter(it=>!it.combo);
     cmbSlots.forEach((s,idx)=>{
       const p=CMB_CAMIS.find(x=>x.id==s.id); const cond=cmbParseCond(p.nota);
       let perso='';
