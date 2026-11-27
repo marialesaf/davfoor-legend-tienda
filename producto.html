@@ -214,7 +214,9 @@
     <div class="club" id="pClub">Real Madrid CF</div>
     <h1 id="pTitle">Camiseta Local 2024/25</h1>
     <div class="season" id="pSeason">Versión hincha · calidad premium</div>
+    <div id="bfBadge" style="display:none;background:#3fe167;color:#042;font-weight:900;letter-spacing:1px;border-radius:30px;padding:6px 14px;font-size:12px;width:fit-content;margin-bottom:8px">🔥 BLACK FRIDAY</div>
     <div class="price-row">
+      <span class="was" id="wasPrice" style="display:none;color:#9aa0a6;text-decoration:line-through;font-weight:600;margin-right:8px"></span>
       <span class="price" id="basePrice">$110.000</span>
       <span class="stock-pill"><span class="d"></span> En stock</span>
     </div>
@@ -371,6 +373,10 @@
   const TIPO = esGorra ? 'gorra' : P.tipo;
   const cajaNombre = esGorra ? null : (CAJA_MAP[P.equipo] || null);
   const PRECIO_BASE = P.precio || (TIPO==='retro'?130000:110000);
+  if(window.PROMO_BF && P.precio_orig){
+    var _bf=document.getElementById('bfBadge'); if(_bf) _bf.style.display='block';
+    var _w=document.getElementById('wasPrice'); if(_w){ _w.textContent=fmt(P.precio_orig); _w.style.display='inline'; }
+  }
   const C1 = P.c1 || '#888', C2 = P.c2 || '#3fe167';
   const CREST = P.crest || (P.team? P.team.substring(0,3).toUpperCase() : '');
   const OPCIONES = esGorra ? (P.colores||['Blanca','Negra'])

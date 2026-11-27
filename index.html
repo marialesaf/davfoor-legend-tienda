@@ -190,6 +190,9 @@
   .extra .ecard:hover{transform:translateY(-6px);border-color:rgba(63,225,103,.5);box-shadow:0 12px 24px rgba(0,0,0,.5)}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .bf-bar{background:#0a0a0a;color:var(--green);text-align:center;font-weight:800;letter-spacing:.5px;padding:11px 14px;font-size:14px;border-bottom:2px solid var(--green)}
+  .bf-bar b{color:#fff}
+  .bf-badge{display:inline-block;background:var(--green);color:#042;font-weight:900;letter-spacing:1px;border-radius:30px;padding:7px 16px;font-size:13px;margin-bottom:12px;box-shadow:0 4px 16px rgba(63,225,103,.35)}
 </style>
 </head>
 <body>
@@ -316,6 +319,11 @@
 
 <script src="assets/productos.js"></script>
 <script>
+  // ---- Promo Black Friday (oculta combos + banner) ----
+  if(window.PROMO_BF){
+    document.querySelectorAll('a[href*="cat=combo"]').forEach(function(a){a.style.display='none';});
+    document.body.insertAdjacentHTML('afterbegin','<div class="bf-bar">🔥 BLACK FRIDAY — Camisetas a <b>$100.000</b> · Hoy 12m a mañana 12m 🔥</div>');
+  }
   // ---- Menú hamburguesa ----
   function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('open')}
   function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('open')}
