@@ -280,6 +280,14 @@
 <script src="assets/productos.js"></script>
 <script src="assets/supabase-config.js"></script>
 <script>
+  // ---- Activa la promo por fecha (hora Colombia) y baja precios ----
+  (function(){ try{
+    var ini=Date.parse('2026-11-27T17:00:00Z'), fin=Date.parse('2026-11-28T17:00:00Z'), n=Date.now();
+    window.PROMO_BF = (n>=ini && n<fin);
+    if(window.PROMO_BF && typeof PRODUCTOS!=='undefined'){ PRODUCTOS.forEach(function(p){ if(p.clase==='camiseta'&&p.precio>100000){ p.precio_orig=p.precio; p.precio=100000; } }); }
+  }catch(e){ window.PROMO_BF=false; } })();
+</script>
+<script>
   const fmt = n => '$'+n.toLocaleString('es-CO');
   const PRECIO = {actual:110000, retro:130000};
 
