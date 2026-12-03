@@ -254,7 +254,16 @@
   function jersey(c1,c2){return `<svg viewBox="0 0 120 120"><path d="M42 14 L16 26 L8 48 L26 57 L34 50 L34 106 L86 106 L86 50 L94 57 L112 48 L104 26 L78 14 C74 25 66 30 60 30 C54 30 46 25 42 14 Z" fill="${c1}" stroke="#00000030" stroke-width="1.5"/><path d="M42 14 C46 25 54 30 60 30 C66 30 74 25 78 14 L72 11 C68 20 52 20 48 11 Z" fill="${c2}"/></svg>`;}
   const itemPrice = it => (it.base + it.extra) * it.qty;
 
+  function sanearCombos(){
+    // Un combo debe tener exactamente 2 o 3 camisetas; si no, se quita completo (evita descuentos huérfanos).
+    const g={};
+    cart.forEach(it=>{ if(it.combo){ g[it.combo]=g[it.combo]||0; if(it.tipo!=='caja'&&it.tipo!=='descuento') g[it.combo]++; } });
+    let cambio=false;
+    Object.keys(g).forEach(lbl=>{ const m=lbl.match(/(\d+)/); const need=m?+m[1]:0; if(need && g[lbl]!==need){ cart=cart.filter(x=>x.combo!==lbl); cambio=true; } });
+    if(cambio) saveCart();
+  }
   function renderCart(){
+    sanearCombos();
     document.getElementById('cartList').innerHTML = cart.map((it,i)=>{
       // La línea de descuento no se muestra en la lista (va en el resumen).
       if(it.tipo==='descuento') return '';
@@ -278,8 +287,9 @@
           <div class="sub">${it.season} · ${(it.tipo==='accesorio'||it.tipo==='gorra')?'Color':'Talla'} <b>${it.talla}</b>${it.perso?` · <b>${it.perso}</b>`:''}${it.perso?' · +personalización':''}${it.parches?` · Parche ${it.parcheTipo||''}`:''}${it.caja?` · Caja ${it.cajaNombre||''}`:''}</div>
           <div class="pr">${fmt(itemPrice(it))}</div>
           <div class="qty">
-            <button onclick="chq(${i},-1)">−</button><span>${it.qty}</span><button onclick="chq(${i},1)">+</button>
-            <button class="rm" onclick="rm(${i})" style="margin-left:10px">Quitar</button>
+            ${it.combo
+              ? `<button class="rm" onclick="rm(${i})">Quitar combo</button>`
+              : `<button onclick="chq(${i},-1)">−</button><span>${it.qty}</span><button onclick="chq(${i},1)">+</button><button class="rm" onclick="rm(${i})" style="margin-left:10px">Quitar</button>`}
           </div>
         </div>
       </div>`;
@@ -288,8 +298,13 @@
     calc();
   }
   function saveCart(){ localStorage.setItem('davfoor_cart', JSON.stringify(cart)); }
-  function chq(i,d){cart[i].qty=Math.max(1,cart[i].qty+d);saveCart();renderCart();}
-  function rm(i){cart.splice(i,1);saveCart();renderCart();}
+  function chq(i,d){ if(cart[i]&&cart[i].combo) return; cart[i].qty=Math.max(1,cart[i].qty+d);saveCart();renderCart();}
+  function rm(i){
+    const it=cart[i];
+    if(it && it.combo){ cart=cart.filter(x=>x.combo!==it.combo); } // quita el combo completo
+    else { cart.splice(i,1); }
+    saveCart(); renderCart();
+  }
 
   function setPago(m){
     metodo=m;
